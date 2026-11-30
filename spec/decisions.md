@@ -11367,3 +11367,55 @@ Marketplace. D-160 recorded the same lag against #768 and it has since cleared,
 so the wait is days and not a thing to work around -- but until it clears, the
 answer to "I set no option and the counter report is not there" is the
 publication date, not the code.
+
+### The spelling check we did not run, 2026-11-30
+
+The owner read *"Check documentation: All jobs have failed"* against EspruinoDocs
+and asked what it was. It is ours, and it was ours within the hour of the merge
+above.
+
+`modules/BTHomeWritable.md:143` says "resynchronises", and
+`bin/spelling-wordlist.txt` had never heard of it. The page's own checker is
+`node bin/check_docs.js`, it runs on every push to `master`, and it reports an
+unknown word as an error rather than a warning, so #779 turned upstream red the
+moment it landed: the run on `1d72d034` failed at *Check spelling and internal
+links*, and so did the two `dynamic` runs behind it. Gordon fixed it himself at
+12:00 UTC, thirty-two minutes after merging, in `94c1e626` *"more fixing build
+errors"*, one line added to the wordlist among six other pages he was repairing
+at the same time. He never mentioned it. Upstream has been green since
+`ca73a31d` and is green now at `f0f61438`.
+
+**What the owner is seeing is our fork, parked on that commit.** `yerpj/EspruinoDocs`
+holds `master` at `1d72d034`, where we left it after the merge, and the workflow
+carries `schedule: "0 6 * * 1"`, which exists on that project to catch external
+links that have died. So every Monday the fork re-runs a tree that was red when
+we left it and is now also four days stale: the scheduled run of 2026-11-30
+failed both at the spelling step, which is the error above, and at *Check
+external links*, which is links upstream has since fixed in `1f35ec8f` and
+`0084f856`. Fast-forwarding the fork to `f0f61438` clears both at once, and a
+local clone fast-forwarded to it runs `npm run check:quick` clean: 837 files,
+4903 links, zero problems.
+
+**The gate existed and we did not run it.** Four days before all this, in
+`5dd7d685` of 2026-11-26, that repository gained an `AGENTS.md` written for
+exactly our case, *"Guidance for AI coding agents (and humans) adding to or
+editing EspruinoDocs"*. Its last section is called "Checking your work" and it
+asks for `npm run check:quick` before finishing, with the remark that real words
+the spell checker does not know belong in `bin/spelling-wordlist.txt`. Both
+halves of our fault are named in it. It also documents what we have been
+reconstructing from existing pages for ten PRs: the six mandatory header lines,
+`Module` as the first keyword, the 360x280 white-background thumbnail, and
+`bin/thumbnail.js` to draw one. Read it before the next page.
+
+So the rule, alongside our own gate: a PR to EspruinoDocs runs `npm run
+check:quick` in that checkout before the push, and a real word the checker does
+not know is added to the wordlist in the same PR, not left for the maintainer to
+find. Our own CI cannot see any of this, because the page it validates lives in
+their repository and not in ours.
+
+One correction to the section above, now that four days have passed: the
+publication lag has cleared. `espruino.com/modules/BTHomeWritable.js` serves the
+same bytes as upstream `master` (md5 `c10733b8e40f044a0d8ff3e15cf109df`) and
+carries `opts.counterReport !== false && key`, so a device calling
+`require("BTHomeWritable")` today gets the default this decision asked for.
+D-160's estimate of days rather than weeks holds for the second time.
