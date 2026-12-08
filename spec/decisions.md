@@ -11419,3 +11419,62 @@ same bytes as upstream `master` (md5 `c10733b8e40f044a0d8ff3e15cf109df`) and
 carries `opts.counterReport !== false && key`, so a device calling
 `require("BTHomeWritable")` today gets the default this decision asked for.
 D-160's estimate of days rather than weeks holds for the second time.
+
+### Recommended on Espruino's own Home Assistant page, 2026-12-08
+
+Espruino now has a page called *Home Assistant*,
+[`tutorials/Home Assistant.md`](https://www.espruino.com/Home+Assistant), written
+by Gordon on 2026-12-08 in `392f03a7` and `02dee87f`, 191 lines and an SVG, live
+on the site the same day. It lays out every route from an Espruino board to Home
+Assistant: BTHome, this extension, `ble_led`, the HTTP REST API and MQTT. Three
+of its sections are ours by implication and one is ours outright.
+
+What it says about this project, in his words:
+
+> `BTHome` only supports sending data *from* a Bluetooth device *to* Home
+> Assistant, not the other way around.
+>
+> However there's a module and integration called BTHome Writable which extends
+> BTHome, allowing your low power Bluetooth device to be writable from Home
+> Assistant
+
+and, closing the `ble_led` section that precedes it:
+
+> This isn't as flexible and as of writing Home Assistant's LED library tries to
+> stay connected to the LED lightbulb which may affect your device's battery
+> life. If you're serious about controlling Bluetooth devices we'd recommend
+> BTHome Writable
+
+Three things are worth keeping out of that. **It is a recommendation, not a
+mention**, and it is made against a working alternative on battery-life grounds,
+which is the argument D-155's coin-cell measurements were made to support.
+**It names the integration as well as the module**, so the half that lives in
+this repository and has never been proposed to Home Assistant core is now cited
+from espruino.com. **The example he wrote is the module's real API**, with
+`onError` and a per-entry `interval`, so he read the code and not only the page.
+
+The same week gave the project two more facts. `AGENTS.md`, which the section above
+recorded four days ago, gained a rule on 2026-12-03 in `73f01265`: *"Modules that use
+hardware (including Bluetooth and Wifi) must be tested on real hardware. If
+they are not any PRs to the main EspruinoDocs repository are likely to be
+rejected."* Every module change we have sent was measured on a board before it
+went, so this costs us nothing; it does mean a `[HW]` item can no longer be
+deferred past a PR. And `41bf67a0` changed how modules are minified, inlining
+private `C.NAME` constants before Closure runs. This module keeps no such
+object, its published bytes are unchanged at md5 `c10733b8e40f044a0d8ff3e15cf109df`,
+and the default still reads `opts.counterReport !== false && key`.
+
+One defect to offer back, in his section and not ours: the BTHome example above
+ours is missing a closing parenthesis,
+
+```
+NRF.setAdvertising(require("BTHome").getAdvertisement([ ... ]);
+```
+
+which throws on paste. A one-character PR, and the owner's to send.
+
+The two items that actually gate the object id have still not moved.
+`bthome-ble#424` and `bthome.io#82` stand where D-163 left them, thirty-three
+days after the owner asked, and this page is a good reason to ask again: an
+upstream maintainer recommending the extension is the sort of fact a reservation
+request is short of.
